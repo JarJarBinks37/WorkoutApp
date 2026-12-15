@@ -3,11 +3,19 @@ import { icon } from './ui.js';
 // Keys match the movement names after removing the program's (R/L) suffix.
 // Each silent loop is a transparent animated WebP with a static reduced-motion pose.
 const demos = new Map([
-  ['Dead Stop Swings', { loop: 'dead-stop-swings.webp', still: 'swing-still.webp' }],
-  ['KB Swings', { loop: 'kb-swings.webp', still: 'swing-still.webp' }],
+  ['Cobra into Downward Dog', 'cobra-dog'],
+  ['Diamond Hand Cobra → Child Pose', 'diamond-child'],
+  ['Lunge T-Spine Twist', 'lunge-twist'],
+  ['Dead Stop Swings', 'dead-stop-swings'],
+  ['Offset Reverse Lunge w/ Knee Drive', 'knee-drive'],
+  ['Cross-Load Reverse Lunge Pulses', 'lunge-pulses'],
+  ['Offset Push-Ups', 'offset-pushup'],
+  ['Leaning Forward Rows', 'forward-row'],
+  ['Half Burpees', 'half-burpee'],
+  ['KB Swings', 'kb-swings'],
 ]);
 
-export function showDemo(container, name, paused = false) {
+export function showDemo(container, name, { paused = false, side } = {}) {
   const clip = demos.get(name);
   if (!clip) {
     container.replaceChildren();
@@ -30,12 +38,15 @@ export function showDemo(container, name, paused = false) {
     });
     container.replaceChildren(button);
   }
+  // Unilateral clips are rendered on the athlete's right. Mirror the figure only.
+  button.dataset.side = side || '';
   button.disabled = paused;
   update(button);
 
   function update(element) {
     const still = element.disabled || element.dataset.still === 'true';
-    const src = 'assets/demos/' + (still ? clip.still : clip.loop);
+    const pose = clip === 'dead-stop-swings' || clip === 'kb-swings' ? 'swing' : clip;
+    const src = 'assets/demos/' + (still ? pose + '-still' : clip) + '.webp';
     const img = element.querySelector('img');
     if (img.getAttribute('src') !== src) img.src = src;
     element.setAttribute('aria-label', (still ? 'Play' : 'Pause') + ' ' + name + ' demo');

@@ -1467,6 +1467,9 @@ dialog .tiles strong {
   height: 100%;
   object-fit: contain;
 }
+.demo[data-side='Left'] img {
+  transform: scaleX(-1);
+}
 .demo.still .play {
   position: absolute;
   right: 0;
@@ -1483,6 +1486,20 @@ dialog .demo-slot {
 }
 .timer:has(.up-next[hidden]):has(.demo-slot:empty) .stage {
   padding-bottom: 19dvh;
+}
+/* Let the demo shrink when a title wraps or the safe area takes more space. */
+@media (min-height: 491px) {
+  .timer:has(.demo) {
+    height: 100dvh;
+    justify-content: flex-start;
+  }
+  .timer .demo-slot {
+    min-height: 100px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .timer .demo {
+    height: 100%;
+  }
 }
 .timer:has(.demo) .clock {
   line-height: 1.1;

@@ -246,13 +246,13 @@ function updateResults() {
     <div class="results">${matches.map((n) => `<button class="panel row" data-ex="${names.indexOf(n)}"><span class="name">${n}<small>${EXERCISE_TO_GROUP[n]}</small></span>${icon('chevron-right')}</button>`).join('')}</div>
     ${matches.length ? '' : '<button class="text" data-action="clear">Clear filters</button>'}`;
 }
-function cue(name) {
+function cue(name, side) {
   dialog(
     name,
-    `<p class="accent">${EXERCISE_TO_GROUP[name]}</p><div class="demo-slot"></div><p class="cue">${EXERCISE_CUES[name]}</p>
+    `<p class="accent">${side ? side + ' side · ' : ''}${EXERCISE_TO_GROUP[name]}</p><div class="demo-slot"></div><p class="cue">${EXERCISE_CUES[name]}</p>
    <button class="primary" data-action="close">${timer.active() ? 'Back to paused workout' : 'Got it'}</button>`,
   );
-  showDemo(modal.querySelector('.demo-slot'), name);
+  showDemo(modal.querySelector('.demo-slot'), name, { side });
 }
 modal.addEventListener('close', () => modal.querySelector('.demo-slot')?.replaceChildren());
 

@@ -178,7 +178,7 @@ function paint() {
     upcoming.innerHTML = `<small>${label}${next.side ? ' · ' + next.side + ' side' : ''} · ${next.duration}s</small>
       <b>${cueButton(next.name)}</b>`;
   }
-  showDemo(main.querySelector('.demo-slot'), s.name, paused);
+  showDemo(main.querySelector('.demo-slot'), s.name, { paused, side: s.side });
   main.querySelector('[data-action=pause]').innerHTML = paused
     ? icon('play') + 'Resume'
     : icon('pause') + 'Pause';
@@ -281,10 +281,12 @@ export function handle(action) {
     case 'finish':
       finish();
       break;
-    case 'cue':
+    case 'cue': {
       pause();
-      showCue(step().name || session.steps[session.pos + 1].name);
+      const exercise = step().type === 'work' ? step() : session.steps[session.pos + 1];
+      showCue(exercise.name, exercise.side);
       break;
+    }
     case 'exit':
       pause();
       dialog(

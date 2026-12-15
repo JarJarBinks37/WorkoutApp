@@ -29,6 +29,7 @@ Use Node 22.7 or newer. The optional PDF test requires Python with pdfplumber. T
 node tests/sequence.mjs
 python3 tests/check_program.py
 python3 tests/flow.py
+python3 tests/demos.py
 ```
 
 The flow test uses disposable browser contexts and an accelerated clock. It covers both viewport sizes, previous-format storage, audio and vibration preferences, schedule navigation, search, pauses, reload, missed callbacks, side changes, round breaks, automatic completion and persistence.
@@ -41,7 +42,7 @@ Manrope and Lucide are bundled with licenses in `assets/`.
 
 Tap the exercise name during work or the upcoming exercise during rest to pause and read its cue. The exercise library uses the same cue sheet. Tap a moving demo to switch to a still without pausing the interval. Reduced Motion starts on the still.
 
-The included Dead Stop Swings and KB Swings clips are original 3D illustrations. They share the top pose, but only the dead-stop version parks the bell between reps. No movement borrows another exercise's demo when a clip is missing.
+All nine Week 1, Day 1 exercises and KB Swings have original 3D demos. The five unilateral demos show the right side by default and mirror for left intervals, including when you open the upcoming form cue during rest. Matching movements on other days reuse these clips. Exercises without a matching clip keep their written cues.
 
 To add trainer footage, start with a short seamless loop with a transparent background. For a green-screen source, remove the color in an editor first and export with an alpha channel. Preserve the entire athlete and bell throughout the movement. Convert an alpha-bearing source to an animated WebP and a still with FFmpeg, using a representative timestamp for the pose.
 
@@ -50,4 +51,4 @@ ffmpeg -i clip.mov -an -vf "fps=24,scale=520:520:force_original_aspect_ratio=dec
 ffmpeg -ss 0.8 -i clip.mov -frames:v 1 -vf "scale=520:520:force_original_aspect_ratio=decrease,format=yuva420p" -c:v libwebp -quality 86 assets/demos/movement-still.webp
 ```
 
-Register the filenames in `demos.js` against the exact exercise name without the R/L suffix. Check the loop against the movement and both light and dark backgrounds before shipping. Run `python3 tests/demos.py` against the local server to check the timer, form cue and rest screens.
+Use the right side for unilateral demos. Register the base filename (e.g. `movement`) in `demos.js` against the exact exercise name without the R/L suffix. Both swings share `swing-still.webp`. Check the loop against the movement and both light and dark backgrounds before shipping. Run `python3 tests/demos.py` against the local server to check the timer, form cue and rest screens.
