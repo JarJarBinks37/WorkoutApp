@@ -15,6 +15,7 @@ import {
 import { anchor, history, enabled, toggle, restart } from './storage.js';
 import { icon, control, main, modal, dialog, pad, fmt, time } from './ui.js';
 import * as timer from './timer.js';
+import { showDemo } from './demos.js';
 
 const header = document.querySelector('header');
 const tabs = {
@@ -248,10 +249,12 @@ function updateResults() {
 function cue(name) {
   dialog(
     name,
-    `<p class="accent">${EXERCISE_TO_GROUP[name]}</p><p class="cue">${EXERCISE_CUES[name]}</p>
+    `<p class="accent">${EXERCISE_TO_GROUP[name]}</p><div class="demo-slot"></div><p class="cue">${EXERCISE_CUES[name]}</p>
    <button class="primary" data-action="close">${timer.active() ? 'Back to paused workout' : 'Got it'}</button>`,
   );
+  showDemo(modal.querySelector('.demo-slot'), name);
 }
+modal.addEventListener('close', () => modal.querySelector('.demo-slot')?.replaceChildren());
 
 const stat = (value, title) => `<div><strong>${value}</strong><small>${title}</small></div>`;
 function loggedTime(entry) {

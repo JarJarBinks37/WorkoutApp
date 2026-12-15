@@ -1,3 +1,4 @@
+import { showDemo } from './demos.js';
 import { PROGRAM, sequence, validDate } from './program.js';
 import { enabled, toggle, complete } from './storage.js';
 import { icon, control, main, modal, dialog, time, fmt } from './ui.js';
@@ -119,20 +120,25 @@ function mount() {
   main.innerHTML = `<div class="timer-head between">${control('exit', 'x', 'End workout')}<b></b><div id="sound"></div></div>
     <div class="track"></div>
     <section class="stage"><div class="phase"></div><h1 aria-live="polite"></h1>
-      <div class="clock" role="timer"></div><button data-action="cue" class="text">${icon('info')}Form cue</button>
-    </section><div class="up-next"></div>
+      <div class="clock" role="timer"></div>
+    </section>
+    <div class="demo-slot"></div>
+    <div class="up-next" aria-live="polite"></div>
     <div class="controls">${control('back', 'skip-back', 'Previous interval')}<button class="primary" data-action="pause"></button>
     ${control('forward', 'skip-forward', 'Next interval')}</div>`;
   window.scrollTo(0, 0);
   paint();
   if (!session.paused) run();
 }
+function cueButton(name) {
+  return `<button class="cue-link" data-action="cue" aria-label="${name} form cue"><span>${name}${icon('info')}</span></button>`;
+}
 function paint() {
   const s = step(),
     { paused, steps, pos, week, day } = session,
     plan = PROGRAM[week][day];
   const work = s.type === 'work';
-  const next = steps[pos + (work ? 2 : 1)];
+  const next = steps[pos + 1];
   const title = work
     ? s.name
     : s.type === 'ready'
@@ -160,10 +166,19 @@ function paint() {
       : s.type === 'ready'
         ? 'Countdown'
         : 'Recovery');
-  main.querySelector('h1').textContent = title;
-  main.querySelector('.up-next').innerHTML = next
-    ? `<small>${work ? steps[pos + 1].duration + 's rest · ' : ''}Up next${next.side ? ' · ' + next.side + ' side' : ''}</small><b>${next.name} · ${next.duration}s</b>`
-    : '<small>Final interval</small><b>Workout complete after this set</b>';
+  const heading = main.querySelector('h1');
+  const upcoming = main.querySelector('.up-next');
+  upcoming.hidden = work;
+  if (work) {
+    heading.innerHTML = cueButton(title);
+    upcoming.replaceChildren();
+  } else {
+    heading.textContent = title;
+    const label = s.type === 'ready' ? 'First exercise' : 'Up next';
+    upcoming.innerHTML = `<small>${label}${next.side ? ' · ' + next.side + ' side' : ''} · ${next.duration}s</small>
+      <b>${cueButton(next.name)}</b>`;
+  }
+  showDemo(main.querySelector('.demo-slot'), s.name, paused);
   main.querySelector('[data-action=pause]').innerHTML = paused
     ? icon('play') + 'Resume'
     : icon('pause') + 'Pause';

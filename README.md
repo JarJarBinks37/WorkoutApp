@@ -36,3 +36,18 @@ The flow test uses disposable browser contexts and an accelerated clock. It cove
 On iPhone, check Safari and the Home Screen version. Start the Lift playlist before starting the timer. Check audible cues with music, try locking and unlocking, and confirm that a hidden session returns paused. Check screen wake with Low Power Mode off and on. iOS Safari generally lacks the Vibration API.
 
 Manrope and Lucide are bundled with licenses in `assets/`.
+
+## Transparent exercise demos
+
+Tap the exercise name during work or the upcoming exercise during rest to pause and read its cue. The exercise library uses the same cue sheet. Tap a moving demo to switch to a still without pausing the interval. Reduced Motion starts on the still.
+
+The included Dead Stop Swings and KB Swings clips are original 3D illustrations. They share the top pose, but only the dead-stop version parks the bell between reps. No movement borrows another exercise's demo when a clip is missing.
+
+To add trainer footage, start with a short seamless loop with a transparent background. For a green-screen source, remove the color in an editor first and export with an alpha channel. Preserve the entire athlete and bell throughout the movement. Convert an alpha-bearing source to an animated WebP and a still with FFmpeg, using a representative timestamp for the pose.
+
+```sh
+ffmpeg -i clip.mov -an -vf "fps=24,scale=520:520:force_original_aspect_ratio=decrease,format=yuva420p" -c:v libwebp_anim -quality 82 -loop 0 assets/demos/movement.webp
+ffmpeg -ss 0.8 -i clip.mov -frames:v 1 -vf "scale=520:520:force_original_aspect_ratio=decrease,format=yuva420p" -c:v libwebp -quality 86 assets/demos/movement-still.webp
+```
+
+Register the filenames in `demos.js` against the exact exercise name without the R/L suffix. Check the loop against the movement and both light and dark backgrounds before shipping. Run `python3 tests/demos.py` against the local server to check the timer, form cue and rest screens.

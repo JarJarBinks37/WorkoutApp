@@ -909,10 +909,6 @@ dialog .tiles strong {
   padding-right: 0.06em;
   color: var(--tone);
 }
-.stage .text {
-  font-size: 16px;
-  color: var(--tone);
-}
 .up-next {
   border-radius: 20px;
   padding: 20px;
@@ -1428,5 +1424,125 @@ dialog .tiles strong {
 @media (max-width: 374px) {
   .month-title {
     font-size: 16px;
+  }
+}
+
+/* Exercise name opens its form cue. The transparent figure sits on the timer wash. */
+.cue-link {
+  min-height: 44px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+  text-wrap: balance;
+}
+.cue-link .icon {
+  width: 0.67em;
+  height: 0.67em;
+  color: var(--tone);
+  vertical-align: 0.04em;
+  margin-left: 0.3em;
+}
+.up-next[hidden],
+.demo-slot:empty,
+.demo:not(.still) .icon {
+  display: none;
+}
+.demo-slot {
+  --size: min(34dvh, 84vw, 370px);
+  height: var(--size);
+  display: grid;
+  place-items: center;
+}
+.demo {
+  position: relative;
+  height: var(--size);
+  width: var(--size);
+  border-radius: 18px;
+}
+.demo:disabled {
+  opacity: 1;
+}
+.demo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.demo.still .play {
+  position: absolute;
+  right: 0;
+  bottom: 6%;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--tone, var(--purple));
+  color: white;
+  padding: 10px;
+}
+dialog .demo-slot {
+  --size: min(27dvh, 55vw, 240px);
+}
+.timer:has(.up-next[hidden]):has(.demo-slot:empty) .stage {
+  padding-bottom: 19dvh;
+}
+.timer:has(.demo) .clock {
+  line-height: 1.1;
+}
+.timer:has(.demo) .stage {
+  padding-block: 10px;
+}
+.up-next {
+  margin-bottom: 3dvh;
+}
+.up-next b {
+  font-size: clamp(22px, 5.9vw, 30px);
+}
+.up-next .cue-link .icon {
+  width: 0.78em;
+  height: 0.78em;
+}
+@media (max-height: 735px) {
+  .demo-slot {
+    --size: min(30dvh, 78vw);
+  }
+  .up-next {
+    margin-bottom: 1dvh;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .demo-slot {
+    --size: min(43dvh, 34vw);
+  }
+  .up-next {
+    margin: 0;
+  }
+  .up-next b {
+    font-size: 18px;
+  }
+  .timer:has(.up-next[hidden]):has(.demo-slot:empty) .stage {
+    grid-row: 3;
+    grid-column: 1/-1;
+    padding: 0;
+  }
+  .timer:has(.up-next[hidden]):has(.demo-slot:empty) .controls {
+    grid-column: 1/-1;
+    justify-self: center;
+    width: min(100%, 420px);
+  }
+}
+
+@media (min-width: 601px) and (min-height: 491px) {
+  .timer:has(.demo) .clock {
+    font-size: min(20dvh, 25vw, 205px);
+  }
+  .timer .demo-slot {
+    --size: min(31dvh, 360px);
+  }
+}
+@media (max-height: 595px) and (min-height: 491px) {
+  .timer .demo-slot {
+    --size: 26dvh;
+  }
+  .timer:has(.demo) .clock {
+    font-size: 17dvh;
   }
 }
