@@ -30,6 +30,7 @@ node tests/sequence.mjs
 python3 tests/check_program.py
 python3 tests/flow.py
 python3 tests/demos.py
+python3 tests/library.py
 ```
 
 The flow test uses disposable browser contexts and an accelerated clock. It covers both viewport sizes, previous-format storage, audio and vibration preferences, schedule navigation, search, pauses, reload, missed callbacks, side changes, round breaks, automatic completion and persistence.
@@ -37,6 +38,12 @@ The flow test uses disposable browser contexts and an accelerated clock. It cove
 On iPhone, check Safari and the Home Screen version. Start your own music before starting the timer. Check audible cues with music, try locking and unlocking, and confirm that a hidden session returns paused. Check screen wake with Low Power Mode off and on. iOS Safari generally lacks the Vibration API.
 
 Manrope and Lucide are bundled with licenses in `assets/`.
+
+## Exercise library
+
+The Exercises tab opens two collections. **Exercises** contains the 111 exercises from the six-week plan. **Movements** contains 40 standalone practices with cues and demos. Switching collections keeps their searches and filters separate. Browsing movements leaves the program and history unchanged.
+
+Movement definitions and body areas live in `catalog.js`. Each movement loads its loop or reduced-motion still from `assets/practice` when opened. See [movement artwork](tools/README.md) for sources and rebuild instructions. The library test also requires Pillow with animated WebP support.
 
 ## Transparent exercise demos
 

@@ -4,6 +4,7 @@ import { icon } from './ui.js';
 // Each silent loop is a transparent animated WebP with a static reduced-motion pose.
 const demos = new Map([
   ['Cobra into Downward Dog', 'cobra-dog'],
+  ['Cobra → Downward Dog', 'cobra-dog'],
   ['Diamond Hand Cobra → Child Pose', 'diamond-child'],
   ['Lunge T-Spine Twist', 'lunge-twist'],
   ['Dead Stop Swings', 'dead-stop-swings'],
@@ -15,8 +16,9 @@ const demos = new Map([
   ['KB Swings', 'kb-swings'],
 ]);
 
-export function showDemo(container, name, { paused = false, side } = {}) {
-  const clip = demos.get(name);
+export function showDemo(container, name, { paused = false, side, movementId } = {}) {
+  const clip = movementId || demos.get(name);
+  const directory = movementId ? 'assets/practice/' : 'assets/demos/';
   if (!clip) {
     container.replaceChildren();
     return;
@@ -46,7 +48,7 @@ export function showDemo(container, name, { paused = false, side } = {}) {
   function update(element) {
     const still = element.disabled || element.dataset.still === 'true';
     const pose = clip === 'dead-stop-swings' || clip === 'kb-swings' ? 'swing' : clip;
-    const src = 'assets/demos/' + (still ? pose + '-still' : clip) + '.webp';
+    const src = directory + (still ? pose + '-still' : clip) + '.webp';
     const img = element.querySelector('img');
     if (img.getAttribute('src') !== src) img.src = src;
     element.setAttribute('aria-label', (still ? 'Play' : 'Pause') + ' ' + name + ' demo');

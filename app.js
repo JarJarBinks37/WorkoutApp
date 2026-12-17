@@ -16,6 +16,7 @@ import { anchor, history, enabled, toggle, restart } from './storage.js';
 import { icon, control, main, modal, dialog, pad, fmt, time } from './ui.js';
 import * as timer from './timer.js';
 import { showDemo } from './demos.js';
+import { bodyAreas, primaryArea, movements } from './catalog.js';
 
 const header = document.querySelector('header');
 const tabs = {
@@ -25,6 +26,17 @@ const tabs = {
   Progress: 'chart-no-axes-column-increasing',
 };
 const names = Object.keys(EXERCISE_CUES).sort((a, b) => a.localeCompare(b));
+const collections = {
+  Exercises: names.map((name, index) => ({
+    name, index, area: primaryArea[name], group: EXERCISE_TO_GROUP[name],
+  })),
+  Movements: movements.map((item, index) => ({ ...item, index })),
+};
+let collection = 'Exercises';
+const filters = {
+  Exercises: { query: '', category: '' },
+  Movements: { query: '', category: '' },
+};
 const calendarDate = (d) => fmt(d, { weekday: 'long', month: 'long', day: 'numeric' });
 const monthTitle = (d) => fmt(d, { month: 'long', year: 'numeric' });
 const label = (s) => `Week ${s.week} · Day ${s.day}`;
@@ -39,9 +51,7 @@ let tab = 'Today',
   selected = today,
   start,
   log,
-  viewed,
-  group = '',
-  query = '';
+  viewed;
 function sync() {
   today = localDate();
   start = anchor();
@@ -70,7 +80,8 @@ function render() {
     tab
   ]();
   if (tab === 'Exercises') {
-    main.querySelector('input').value = query;
+    main.querySelector('input').value = filters[collection].query;
+    main.querySelector('select').value = filters[collection].category;
     updateResults();
   }
 }
@@ -223,34 +234,57 @@ function calendar() {
 }
 
 function library() {
-  return `<div class="heading"><h1>Exercises</h1></div>
-    <div class="tools"><label>${icon('search')}<input type="search" aria-label="Search exercises" placeholder="Search exercises"></label>
-    <select aria-label="Exercise group"><option value="">All groups</option>${EXERCISE_GROUPS.map((g) => `<option ${group === g.title ? 'selected' : ''}>${g.title}</option>`).join('')}</select></div>
+  const exercises = collection === 'Exercises';
+  const search = 'Search ' + collection.toLowerCase();
+  const areas = bodyAreas.filter((area) => collections[collection].some((item) => item.area === area));
+  return `<div class="heading"><h1>Exercise library</h1></div>
+    <div class="collections" role="group" aria-label="Library sections">
+      ${Object.entries(collections).map(([title, items]) =>
+        `<button data-collection="${title}" aria-pressed="${title === collection}" aria-controls="results">
+          ${title}<span aria-hidden="true">${items.length}</span></button>`).join('')}
+    </div>
+    <div class="tools"><label>${icon('search')}<input type="search" aria-label="${search}" placeholder="${search}"></label>
+    <select aria-label="${exercises ? 'Exercise group or body area' : 'Body area'}">
+      <option value="">${exercises ? 'All groups and areas' : 'All body areas'}</option>
+      ${exercises ? `<optgroup label="Exercise group">${EXERCISE_GROUPS.map((g) => `<option>${g.title}</option>`).join('')}</optgroup>` : ''}
+      <optgroup label="Body area">${areas.map((area) => `<option>${area}</option>`).join('')}</optgroup>
+    </select></div>
     <section id="results"></section>`;
 }
 function updateResults() {
-  const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const { query, category } = filters[collection];
+  const normalize = (value) => value.toLowerCase().replace(/\bkb\b/g, 'kettlebell').replace(/[^a-z0-9]/g, '');
   const terms = query.trim().split(/\s+/).map(normalize);
-  const matches = names.filter(
-    (n) =>
-      (!group || EXERCISE_TO_GROUP[n] === group) &&
-      terms.every(
-        (term) =>
-          normalize(n.replace('KB ', 'KB Kettlebell ')).includes(term) || normalize(n).includes(term),
-      ),
-  );
+  const matches = collections[collection].filter(({ name, area, group, tags }) => {
+    if (category && category !== area && category !== group) return false;
+    const aliases = name.replace(/\bAlt\b/g, 'Alternating').replace(/H2H/g, 'Hand to Hand').replace(/Mtn/g, 'Mountain');
+    const fields = [name, aliases, area, group, tags].filter(Boolean).map(normalize);
+    return terms.every((term) => fields.some((field) => field.includes(term)));
+  });
+  const exercises = collection === 'Exercises';
+  const noun = exercises ? 'exercise' : 'movement';
+  const description = exercises
+    ? 'Exercises from your six-week workout plan'
+    : 'Tap a movement for instructions and a demo';
+  const status = query.trim() || category
+    ? `${matches.length} ${noun}${matches.length === 1 ? '' : 's'}`
+    : description;
   document.querySelector('#results').innerHTML =
-    `<p role="status">${matches.length} exercise${matches.length === 1 ? '' : 's'}</p>
-    <div class="results">${matches.map((n) => `<button class="panel row" data-ex="${names.indexOf(n)}"><span class="name">${n}<small>${EXERCISE_TO_GROUP[n]}</small></span>${icon('chevron-right')}</button>`).join('')}</div>
+    `<p role="status">${status}</p>
+    <div class="results">${matches.map(({ name, index, group, area }) =>
+      `<button class="panel row" data-${exercises ? 'ex' : 'move'}="${index}"><span class="name">${name}<small>${group || area}</small></span>${icon('chevron-right')}</button>`).join('')}</div>
     ${matches.length ? '' : '<button class="text" data-action="clear">Clear filters</button>'}`;
 }
 function cue(name, side) {
+  showInstruction(name, EXERCISE_TO_GROUP[name], EXERCISE_CUES[name], { side });
+}
+function showInstruction(name, category, instruction, { side, movementId }) {
   dialog(
     name,
-    `<p class="accent">${side ? side + ' side · ' : ''}${EXERCISE_TO_GROUP[name]}</p><div class="demo-slot"></div><p class="cue">${EXERCISE_CUES[name]}</p>
+    `<p class="accent">${side ? side + ' side · ' : ''}${category}</p><div class="demo-slot"></div><p class="cue">${instruction}</p>
    <button class="primary" data-action="close">${timer.active() ? 'Back to paused workout' : 'Got it'}</button>`,
   );
-  showDemo(modal.querySelector('.demo-slot'), name, { side });
+  showDemo(modal.querySelector('.demo-slot'), name, { side, movementId });
 }
 modal.addEventListener('close', () => modal.querySelector('.demo-slot')?.replaceChildren());
 
@@ -328,8 +362,9 @@ const actions = {
     }
   },
   clear: () => {
-    group = query = '';
+    filters[collection] = { query: '', category: '' };
     render();
+    main.querySelector('input').focus();
   },
   start: () => {
     if (viewed !== today || log[viewed]) {
@@ -365,7 +400,7 @@ function nextTrainingDay() {
 document.addEventListener('click', (e) => {
   const button = e.target.closest('button');
   if (!button) return;
-  const { tab: page, date, option, action, ex } = button.dataset;
+  const { tab: page, date, option, action, ex, move, collection: section } = button.dataset;
   if (page) go(page);
   else if (date) {
     go('Calendar', date);
@@ -381,14 +416,21 @@ document.addEventListener('click', (e) => {
     document
       .querySelectorAll('[data-option="' + option + '"]')
       .forEach((el) => el.setAttribute('aria-checked', enabled(option)));
+  } else if (section) {
+    collection = section;
+    render();
+    main.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
   } else if (ex !== undefined) cue(names[+ex]);
-  else if (actions[action]) actions[action]();
+  else if (move !== undefined) {
+    const item = movements[+move];
+    showInstruction(item.name, item.area, item.cue, { movementId: item.id });
+  } else if (actions[action]) actions[action]();
   else timer.handle(action);
 });
 main.addEventListener('input', (e) => {
   if (tab !== 'Exercises') return;
-  if (e.target.matches('input')) query = e.target.value;
-  if (e.target.matches('select')) group = e.target.value;
+  if (e.target.matches('input')) filters[collection].query = e.target.value;
+  if (e.target.matches('select')) filters[collection].category = e.target.value;
   updateResults();
 });
 modal.addEventListener('click', (e) => {

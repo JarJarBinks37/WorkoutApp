@@ -628,6 +628,35 @@ aside {
   color: #8669ef;
   margin-bottom: 12px;
 }
+.collections {
+  display: flex;
+  max-width: 480px;
+  margin-bottom: 18px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--line);
+}
+.collections button {
+  flex: 1;
+  min-height: 46px;
+  gap: 7px;
+  border-radius: 12px;
+  font-size: clamp(14px, 4vw, 16px);
+  font-weight: 800;
+}
+.collections span {
+  padding: 2px 7px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: #ffffffa8;
+}
+.collections [aria-pressed='true'] {
+  color: white;
+  background: var(--purple);
+}
+.collections [aria-pressed='true'] span {
+  background: #ffffff30;
+}
 .tools {
   display: flex;
   gap: 12px;
