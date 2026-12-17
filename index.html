@@ -388,6 +388,7 @@
     color:#04140d; border:none; border-radius:16px; }
   .big-btn:active{ opacity:0.85; }
 </style>
+<link rel="stylesheet" href="library.css">
 </head>
 <body>
 <div id="app">
@@ -532,7 +533,7 @@
     </div>
   </section>
 
-  <div class="info-modal" id="infoModal">
+  <div class="info-modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoName" aria-describedby="infoCue">
     <div class="info-card">
       <button id="btnInfoClose" class="info-close" aria-label="Close">&#10005;</button>
       <div class="info-name" id="infoName">Exercise Name</div>
@@ -554,6 +555,8 @@
 
 </div>
 
+<script src="catalog.js"></script>
+<script src="figures.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1198,36 +1201,104 @@ function openOverview(dateStr){
 }
 
 /* ---------- EXERCISE LIBRARY RENDERING ---------- */
+let libraryTrigger, stopFigure;
 function renderExercises(){
-  els.exercisesList.innerHTML = '';
-  EXERCISE_GROUPS.forEach(group=>{
-    const wrap = document.createElement('div');
-    wrap.className = 'acc-group';
-
-    const header = document.createElement('button');
-    header.className = 'acc-header';
-    header.innerHTML =
-      '<span>' + escapeHtml(group.title) + ' <span class="acc-count">(' + group.items.length + ')</span></span>' +
-      '<svg class="acc-chevron" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>';
-    header.addEventListener('click', ()=> wrap.classList.toggle('open'));
-
-    const content = document.createElement('div');
-    content.className = 'acc-content';
-    const inner = document.createElement('div');
-    inner.className = 'acc-content-inner';
-    group.items.forEach(name=>{
-      const item = document.createElement('div');
-      item.className = 'acc-item';
-      item.textContent = name;
-      inner.appendChild(item);
-    });
-    content.appendChild(inner);
-
-    wrap.appendChild(header);
-    wrap.appendChild(content);
-    els.exercisesList.appendChild(wrap);
-  });
+  const root = els.exercisesList;
+  const exercises = EXERCISE_GROUPS.flatMap(group=>group.items.map(name=>({
+    name, area:primaryArea[name], tags:group.title,
+    id:'ex-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')
+  })));
+  const collections = {Exercises:exercises, Movements:movements};
+  root.innerHTML = `<div class="library-tools">
+    <input type="search" aria-label="Search library" placeholder="Search exercises & movements">
+    <select aria-label="Body area"><option value="">All body areas</option></select>
+    </div><div id="emptyLibrary" role="status">No matches. <button id="clearLibrary">Clear filters</button></div>
+    <div id="sections"></div>`;
+  const input = root.querySelector('input'), select = root.querySelector('select');
+  bodyAreas.forEach(area=>select.add(new Option(area,area)));
+  const normal = value=>value.toLowerCase().replace(/\bkb\b/g,'kettlebell').replace(/[^a-z0-9]/g,'');
+  const saved = new Set();
+  function update(){
+    const query = normal(input.value);
+    const filtered = !!(query || select.value);
+    const sections = root.querySelector('#sections');
+    sections.replaceChildren();
+    let total = 0;
+    for(const [title,items] of Object.entries(collections)){
+      const matches = items.filter(item=>{
+        const aliases = item.name.replace(/\bAlt\b/g,'Alternating').replace(/H2H/g,'Hand to Hand').replace(/Mtn/g,'Mountain');
+        return (!select.value || item.area===select.value) &&
+          [item.name,aliases,item.area,item.tags].some(value=>normal(value).includes(query));
+      });
+      total += matches.length;
+      const group = document.createElement('div');
+      group.className='acc-group';
+      group.innerHTML=`<button class="acc-header" aria-controls="list-${title}">
+        <span>${title} <span class="acc-count">(${matches.length})</span></span>
+        <svg class="acc-chevron" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 9l6 6 6-6z"/></svg>
+        </button><div id="list-${title}"></div>`;
+      const header=group.firstElementChild, list=group.lastElementChild;
+      function expand(open){
+        list.hidden=!open;
+        header.setAttribute('aria-expanded',open);
+        group.classList.toggle('open',open);
+      }
+      expand(filtered ? matches.length>0 : saved.has(title));
+      header.disabled=!matches.length;
+      header.onclick=()=>{
+        expand(list.hidden);
+        if(!filtered) list.hidden ? saved.delete(title) : saved.add(title);
+      };
+      for(const area of bodyAreas){
+        const rows=matches.filter(item=>item.area===area);
+        if(!rows.length) continue;
+        const heading=document.createElement('h2');
+        heading.textContent=area;
+        list.append(heading);
+        for(const item of rows){
+          const row=document.createElement('button');
+          row.id=item.id;
+          row.className='acc-item';
+          row.textContent=item.name;
+          row.onclick=()=>{
+            libraryTrigger=row;
+            if(item.cue){
+              els.infoName.textContent=item.name;
+              els.infoCue.textContent=item.cue;
+              stopFigure=mountFigure(els.infoAnimWrap,item);
+              els.infoModal.classList.add('open');
+            }else{
+              showExerciseInfo(item.name,false);
+              if(!workoutClips.has(item.name)) els.infoCue.textContent+=' • Illustration shows the movement group.';
+            }
+            els.exercises.inert=els.tabBar.inert=true;
+            els.btnInfoClose.focus({preventScroll:true});
+            els.btnInfoClose.parentElement.scrollTop=0;
+          };
+          list.append(row);
+        }
+      }
+      sections.append(group);
+    }
+    root.querySelector('#emptyLibrary').hidden=!!total;
+  }
+  input.oninput=select.onchange=update;
+  root.querySelector('#clearLibrary').onclick=()=>{
+    input.value=select.value='';
+    update();
+    input.focus();
+  };
+  update();
 }
+document.addEventListener('keydown',event=>{
+  if(!libraryTrigger) return;
+  if(event.key==='Escape') closeExerciseInfo();
+  if(event.key==='Tab'){
+    event.preventDefault();
+    const play=els.infoAnimWrap.querySelector('button');
+    (play && document.activeElement===els.btnInfoClose ? play : els.btnInfoClose).focus();
+  }
+});
 
 /* ---------- PROFILE RENDERING ---------- */
 function statTile(value, label){
@@ -1563,8 +1634,15 @@ function showExerciseInfo(name, pauseWorkout){
 
   els.infoName.textContent = name;
   els.infoCue.textContent = cue;
-  els.infoAnimWrap.className = 'info-anim-wrap ' + animClass;
-  els.infoAnimWrap.innerHTML = STICK_FIGURE_SVG;
+  const clip = workoutClips.get(name);
+  if(clip){
+    const step = pauseWorkout && session ? session.seq[session.idx] : null;
+    const side = step && (step.type==='exercise' ? step.side : step.nextSide);
+    stopFigure = mountFigure(els.infoAnimWrap, {id:clip, name}, true, side);
+  }else{
+    els.infoAnimWrap.className = 'info-anim-wrap ' + animClass;
+    els.infoAnimWrap.innerHTML = STICK_FIGURE_SVG;
+  }
   els.infoModal.classList.add('open');
 }
 
@@ -1574,6 +1652,14 @@ function openExerciseInfo(){
 }
 
 function closeExerciseInfo(){
+  if(stopFigure) stopFigure();
+  stopFigure=null;
+  if(libraryTrigger){
+    els.exercises.inert=els.tabBar.inert=false;
+    els.infoModal.classList.remove('open');
+    libraryTrigger.focus({preventScroll:true});
+    libraryTrigger=null;
+  }
   els.infoModal.classList.remove('open');
   if(resumeAfterExerciseInfo && session && session.paused) togglePause();
   resumeAfterExerciseInfo = false;

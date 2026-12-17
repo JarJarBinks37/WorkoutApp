@@ -1,0 +1,30 @@
+#screen-exercises .cal-header,.acc-list{width:100%;max-width:720px;margin:auto;flex:none}
+#screen-exercises .cal-header{margin-block:0;padding-inline:20px}
+.acc-list{margin-block:0}
+.library-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.library-tools>*{flex:1 1 190px;min-width:0;background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:10px;color:inherit;font:inherit;min-height:46px;color-scheme:dark;user-select:text;-webkit-user-select:text}
+#exercisesList button,.figure-btn{min-height:46px;cursor:pointer;font-family:inherit}
+#exercisesList :focus-visible,.info-card :focus-visible{outline:2px solid var(--accent-exercise);outline-offset:-2px}
+#exercisesList button{scroll-margin-bottom:116px}
+.acc-group h2{font-size:.9rem;color:var(--accent-exercise);margin:22px 4px 10px}
+.acc-item{background:none;border:none;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;line-height:1.45;padding-inline:4px;gap:16px}
+.acc-item:after{content:'›';font-size:1.25rem}
+.acc-item:hover,.acc-header:hover{color:var(--accent-exercise)}
+#clearLibrary,.figure-btn{color:var(--accent-exercise);border:0;background:none;font-size:.94rem}
+#clearLibrary{padding:0 10px}
+.info-card>*{flex-shrink:0}
+.info-card{overscroll-behavior:contain}
+.info-close{width:44px;height:44px;top:9px;right:9px}
+.info-name{padding-inline:20px}
+.info-anim-wrap.practice{width:100%;height:auto;display:block}
+.practice img{width:100%;height:clamp(165px,35vh,300px);object-fit:contain;display:block}
+.info-anim-wrap.practice[hidden]{display:none}
+.info-card:has(.practice){max-width:425px;max-height:90dvh;padding-inline:18px}
+.figure-btn:has(img){background:radial-gradient(ellipse at 50% 57%,#30384866,transparent 74%)}
+.figure-btn{width:100%;padding:0;border-radius:14px;background:#ffffff06}
+.figure-btn span{display:block;padding:10px}
+.library-tools input::placeholder{color:var(--fg-dim);opacity:1}
+@media(prefers-reduced-motion:reduce){
+  .acc-chevron{transition:none}
+  #infoModal .kb-anim *{animation:none}
+}
