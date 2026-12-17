@@ -11,8 +11,8 @@ def draw(name, a):
     return [(B @ p, B @ m, col, g) for p, m, col, g in trainer.objects]
 
 
-def frames(name, count):
-    allframes = [draw(name, 2 * pi * i / count) for i in range(count)]
+def frames(name, count, render=draw, size=480):
+    allframes = [render(name, 2 * pi * i / count) for i in range(count)]
     n = 640
     corners = np.array(
         [
@@ -48,7 +48,7 @@ def frames(name, count):
         lib.shade(
             n, len(frame), ct.c_void_p(vals.ctypes.data), ct.c_void_p(buf.ctypes.data)
         )
-        yield Image.fromarray(buf).resize((480, 480), Image.Resampling.LANCZOS)
+        yield Image.fromarray(buf).resize((size, size), Image.Resampling.LANCZOS)
 
 
 def export(name):

@@ -120,12 +120,12 @@ def joint(a, b, pole, length=30):
     return (a + b) / 2 + out * sqrt(max(0, length**2 - np.sum((a - b) ** 2) / 4))
 
 
-def arm(a, b, e=None, pole=-Z, hand=None):
+def arm(a, b, e=None, pole=-Z, hand=None, *, planted=False):
     if e is None:
         e = joint(a, b, pole)
     rod(a, e, 6.4, skin, 0.73)
     orb(e, 4.55, skin)
-    rod(e, b, 4.8, skin, 1.05)
+    rod(e, b, 4.8, skin, .65 if planted else 1.05)
     orb(b, 3.6, skin)
     rod(e, e * 0.35 + b * 0.65, 5.15, skin)
     v = unit(b - e)
@@ -133,6 +133,8 @@ def arm(a, b, e=None, pole=-Z, hand=None):
     if hand is None:
         orb(b + 2 * v, 4.5, skin)
     else:
+        if planted:
+            b = b - 2.5 * Y
         orb(b + hand * 4, [4, 2.5, 7], skin, basis(Y, hand))
         for i in range(-1, 3):
             rod(

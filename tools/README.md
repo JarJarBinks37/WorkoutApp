@@ -28,3 +28,17 @@ The uploaded brief supplied the movement definitions. Instagram access failed at
 | [Exercise loops](https://github.com/hasaneyldrm/exercises-dataset/tree/main/videos) | 0662 push-up, 0814 dip, 0375 and 0433 pullover, 2571 frog stretch, 3360 crawl, 3212 toe touch, 3302 handstand, 0585 extension, 3662 pike to cobra and 0864 external rotation |
 
 Treat the variants as illustrations of the written cues. In particular, the rotation reference is standing, the extension reference uses a machine, the handstand reference is unsupported and the butterfly photo is unloaded. They do not establish exact setup, resistance or range of motion for the requested adaptations. Prioritize checking the Ison Butterfly cuffs and cable path, weighted butterfly placement, supported dumbbell rotation, seated hip switches, squat foot switches and handstand leg separation against the original reels. The remaining practices were modeled from the brief without a one-to-one footage comparison.
+
+## Week 1 Day 2
+
+Use the same Python environment and compiled shader as above. From the project root run the following commands.
+
+```sh
+mkdir -p work
+g++ -O3 -shared -fPIC tools/shade.cpp -o work/shade.so
+python3 tools/day_two.py
+```
+
+Pass a clip name such as `high-plank-leans` to rebuild a single pair. Each entry in `CLIPS` specifies a frame count, still index and pose function. The exporter fits one view over the whole loop and writes transparent 520 × 520 WebP at 24 fps. It regenerates the six added exercises and both shared corrections (offset push-ups and half burpees). KB Swings keeps the existing loop and shared swing still. The separate practice library uses the original export defaults.
+
+The Day 2 brief and workout cues define the movements. The user confirmed a single bell with a floor reset on each dead clean. The rotational reverse lunge uses body weight because the plan does not specify a load. The linked videos were inaccessible. [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) provided supplementary pose comparisons only, including the floor setup for a single-arm dead clean, the goblet squat, the handle grip during a kettlebell push-up, a lunge, a high plank, a row and climbers. These variants differ from the complete exercises in the brief. No external media is included.

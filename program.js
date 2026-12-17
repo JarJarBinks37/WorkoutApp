@@ -575,7 +575,7 @@ const EXERCISE_CUES = {
   'Dead Stop Swings':
     'Start each rep with the bell resting on the floor — hike it back, then snap your hips forward to swing.',
   'Double Hand Dead Cleans':
-    'Hike the bell back like a swing, then pull it up to rack position at your chest with both hands.',
+    'Drive through your hips. Catch one bell close to your chest with both hands. Reset it on the floor between your feet.',
   'H2H Clean + Squat Thruster':
     'Clean the bell hand-to-hand, then squat and drive it overhead in one smooth thruster.',
   'Hand to Hand Swings':

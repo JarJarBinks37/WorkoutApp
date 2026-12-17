@@ -49,7 +49,7 @@ Movement definitions and body areas live in `catalog.js`. Each movement loads it
 
 Tap the exercise name during work or the upcoming exercise during rest to pause and read its cue. The exercise library uses the same cue sheet. Tap a moving demo to switch to a still without pausing the interval. Reduced Motion starts on the still.
 
-All nine Week 1, Day 1 exercises and KB Swings have original 3D demos. The five unilateral demos show the right side by default and mirror for left intervals, including when you open the upcoming form cue during rest. Matching movements on other days reuse these clips. Exercises without a matching clip keep their written cues.
+Every exercise on Days 1 and 2 of Week 1 has a 3D demo. See [Day 2 rendering instructions](tools/README.md#week-1-day-2) to regenerate the new clips. The five unilateral demos show the right side by default and mirror for left intervals, including when you open the upcoming form cue during rest. Matching movements on other days reuse these clips. Exercises without a matching clip keep their written cues.
 
 To add trainer footage, start with a short seamless loop with a transparent background. For a green-screen source, remove the color in an editor first and export with an alpha channel. Preserve the entire athlete and bell throughout the movement. Convert an alpha-bearing source to an animated WebP and a still with FFmpeg, using a representative timestamp for the pose.
 

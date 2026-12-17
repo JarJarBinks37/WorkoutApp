@@ -14,6 +14,12 @@ const demos = new Map([
   ['Leaning Forward Rows', 'forward-row'],
   ['Half Burpees', 'half-burpee'],
   ['KB Swings', 'kb-swings'],
+  ['Double Hand Dead Cleans', 'double-hand-dead-clean'],
+  ['Goblet Squat to Press', 'goblet-squat-press'],
+  ['Rotational Reverse Lunges', 'rotational-reverse-lunge'],
+  ['High Plank Leans', 'high-plank-leans'],
+  ['Alt Bear Crawl Rows', 'alt-bear-crawl-rows'],
+  ['Cross Body Mtn Climbers', 'cross-body-mtn-climbers'],
 ]);
 
 export function showDemo(container, name, { paused = false, side, movementId } = {}) {

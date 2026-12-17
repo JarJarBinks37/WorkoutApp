@@ -1489,6 +1489,10 @@ dialog .tiles strong {
   color: white;
   padding: 10px;
 }
+/* Keep the play icon clear of planted hands and kettlebells. */
+.demo.still:has(img[src^='assets/demos/']) .play {
+  right: max(-38px, calc(var(--size) / 2 - 50vw + 8px));
+}
 dialog .demo-slot {
   --size: min(27dvh, 55vw, 240px);
 }

@@ -1,6 +1,9 @@
 """Exercise demos and upcoming intervals in isolated Chromium tabs."""
 from datetime import datetime, timezone
 import os
+from pathlib import Path
+from hashlib import sha256
+from PIL import Image
 from shutil import which
 from playwright.sync_api import sync_playwright
 
@@ -135,8 +138,154 @@ def day_one(browser):
     print('Both rounds and reload passed', flush=True)
 
 
+DAY_TWO = [
+    ('KB Swings', 'kb-swings', 45),
+    ('Double Hand Dead Cleans', 'double-hand-dead-clean', 60),
+    ('Goblet Squat to Press', 'goblet-squat-press', 45),
+    ('Rotational Reverse Lunges', 'rotational-reverse-lunge', 45),
+    ('High Plank Leans', 'high-plank-leans', 45),
+    ('Offset Push-Ups', 'offset-pushup', 45),
+    ('Alt Bear Crawl Rows', 'alt-bear-crawl-rows', 45),
+    ('Half Burpees', 'half-burpee', 45),
+    ('Cross Body Mtn Climbers', 'cross-body-mtn-climbers', 30),
+]
+
+
+def still(clip):
+    return ('swing' if clip == 'kb-swings' else clip) + '-still'
+
+
+def decode_day_two():
+    directory = Path(__file__).resolve().parents[1] / 'assets' / 'demos'
+    for _, clip, _ in DAY_TWO:
+        with Image.open(directory / (clip + '.webp')) as loop, \
+                Image.open(directory / (still(clip) + '.webp')) as pose:
+            assert loop.info['loop'] == 0 and loop.n_frames >= 24, clip
+            assert max(loop.size) <= 520 and loop.size == pose.size, clip
+            assert pose.n_frames == 1 and pose.mode == loop.mode == 'RGBA', clip
+            assert pose.getchannel('A').getextrema() == (0, 255)
+            duration = 0
+            unique = set()
+            for i in range(loop.n_frames):
+                loop.seek(i)
+                loop.load()
+                duration += loop.info['duration']
+                alpha = loop.getchannel('A')
+                left, top, right, bottom = alpha.getbbox()
+                assert 0 < left < right < loop.width and 0 < top < bottom < loop.height, (clip, i)
+                unique.add(sha256(alpha.tobytes()).digest())
+            # WebP may combine identical frames at a deliberate hold.
+            assert len(unique) >= 24 and abs(duration * 24 / 1000 - round(duration * 24 / 1000)) < .05
+            assert duration >= 1000 * loop.n_frames / 24 - 2
+    print('Day 2 animated frames, alpha margins, timings and stills passed', flush=True)
+
+
+def day_two(browser, width, height):
+    mobile = width < 800
+    page = browser.new_page(viewport=dict(width=width, height=height), is_mobile=mobile,
+                            has_touch=mobile, reduced_motion='reduce' if mobile else 'no-preference')
+    errors = []
+    page.on('pageerror', lambda error: errors.append(error))
+    page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.set_default_timeout(6000)
+    page.clock.install(time=datetime(2026, 7, 28, 15, tzinfo=timezone.utc))
+    page.goto(URL)
+    page.clock.pause_at(datetime(2026, 7, 28, 15, 1, tzinfo=timezone.utc))
+    find = page.locator
+    click = page.tap if mobile else page.click
+
+    def capture(key):
+        if os.getenv('DEMO_CAPTURE_DIR'):
+            page.screenshot(path=Path(os.environ['DEMO_CAPTURE_DIR']) / f'{width}-{key}.png')
+
+    def check_image(scope, file, side=''):
+        image = find(scope + ' .demo img')
+        assert image.get_attribute('src') == 'assets/demos/' + file + '.webp'
+        image.evaluate('img => img.decode()')
+        assert image.is_visible() and image.evaluate('img => img.naturalWidth > 0')
+        mirrored = image.evaluate('img => getComputedStyle(img).transform.startsWith("matrix(-1")')
+        assert mirrored == (side == 'Left')
+        assert find(scope + ' .demo').get_attribute('data-side') == side
+        if find(scope + ' .demo.still').count():
+            assert find(scope + ' .demo .play').evaluate('''icon => {
+              const r = icon.getBoundingClientRect();
+              const frame = icon.parentElement.getBoundingClientRect();
+              return r.right <= innerWidth && r.left >= frame.right - 1;
+            }''')
+
+    click('nav [data-tab=Exercises]')
+    for name, clip, _ in DAY_TWO:
+        find('input').fill(name)
+        find('.results .row').filter(has_text=name).first.click()
+        assert find('dialog h2').inner_text() == name
+        check_image('dialog', still(clip) if mobile else clip)
+        if clip == 'double-hand-dead-clean':
+            assert 'floor between your feet' in find('dialog .cue').inner_text()
+        capture('library-' + clip)
+        click('dialog .demo')
+        check_image('dialog', clip if mobile else still(clip))
+        click('dialog .primary')
+    find('input').fill('Full Push-Ups')
+    click('.results .row')
+    assert find('dialog .cue').inner_text() and not find('dialog .demo').count()
+    click('dialog .primary')
+    page.emulate_media(reduced_motion='no-preference')
+    click('nav [data-tab=Today]')
+    click('[data-action=start]')
+    for name, clip, seconds in DAY_TWO:
+        for side in (['Right', 'Left'] if clip == 'offset-pushup' else ['']):
+            assert find('.up-next button').inner_text() == name
+            assert not find('main .demo').count()
+            click('.up-next button')
+            check_image('dialog', clip, side)
+            click('dialog .primary')
+            assert 'Paused' in find('.phase').text_content()
+            click('[data-action=pause]')
+            click('[data-action=forward]')
+            assert find('h1').inner_text() == name
+            assert find('.clock').inner_text() == f'{seconds // 60}:{seconds % 60:02}'
+            check_image('main', clip, side)
+            assert page.evaluate('document.body.scrollWidth <= innerWidth && document.body.scrollHeight <= innerHeight')
+            assert find('.controls').evaluate('el => el.getBoundingClientRect().bottom <= innerHeight')
+            capture('work-' + clip + side)
+            click('main .demo')
+            check_image('main', still(clip), side)
+            page.clock.run_for(1000)
+            assert find('.clock').inner_text() == f'0:{seconds-1:02}'
+            click('main .demo')
+            click('h1 button')
+            check_image('dialog', clip, side)
+            click('dialog .primary')
+            assert 'Paused' in find('.phase').text_content()
+            check_image('main', still(clip), side)
+            click('[data-action=pause]')
+            check_image('main', clip, side)
+            click('[data-action=forward]')
+    assert find('h1').inner_text() == 'Round rest' and find('.clock').inner_text() == '1:00'
+    assert find('.up-next button').inner_text() == 'KB Swings'
+    page.evaluate("""() => {
+      Object.defineProperty(document, 'hidden', {configurable: true, value: true});
+      document.dispatchEvent(new Event('visibilitychange'));
+      delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    assert 'Paused' in find('.phase').text_content()
+    page.reload()
+    assert 'Paused' in find('.phase').text_content() and find('.clock').inner_text() == '1:00'
+    click('[data-action=pause]')
+    click('[data-action=forward]')
+    check_image('main', 'kb-swings')
+    assert 'Round 2 of 3' in find('.timer-head').text_content()
+    assert not errors, errors
+    page.context.close()
+    print(width, 'Day 2 library, work, rests, both sides, recovery and second round passed', flush=True)
+
+
+decode_day_two()
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
+    day_two(browser, 320, 568)
+    day_two(browser, 1440, 900)
     day_one(browser)
     for w, h in [(390, 844), (320, 568), (667, 375), (1440, 900)]:
         test(browser, w, h, reduced=w == 320)
