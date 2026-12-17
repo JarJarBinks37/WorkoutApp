@@ -33,8 +33,6 @@ const training = (date) => scheduled(start, date);
 const monday = (date) => addDays(date, -((weekday(date) + 6) % 7));
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 const weekDates = (date) => range(7).map((i) => addDays(monday(date), i));
-const playlist = `<a class="playlist panel" href="https://music.apple.com/us/playlist/lift/pl.u-Zmbl3RGS0zVxllp" target="_blank" rel="noopener">
-  <span class="music-art">${icon('music-2')}</span><span>Workout playlist<small>Open in Apple Music</small></span>${icon('arrow-up-right')}</a>`;
 
 let tab = 'Today',
   today = localDate(),
@@ -91,7 +89,7 @@ function dashboard() {
       ${hero(viewed, rest)}
       ${thisWeek()}
       ${lineup(viewed)}
-      <aside>${preferences()}${playlist}</aside>
+      <aside>${preferences()}</aside>
     </div>`;
 }
 

@@ -87,8 +87,7 @@ button:disabled {
 .play,
 .pause,
 .skip-forward,
-.skip-back,
-.music-2 {
+.skip-back {
   fill: currentColor;
   stroke-width: 1.4;
 }
@@ -553,14 +552,6 @@ aside {
 .setting[aria-checked='true'] i:after {
   transform: translateX(19px);
 }
-.playlist {
-  justify-content: flex-start;
-  gap: 15px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  padding: 20px var(--pad);
-}
-.music-art,
 .medal {
   display: grid;
   place-items: center;
@@ -569,17 +560,6 @@ aside {
   color: #fff;
   border-radius: 15px;
   background: linear-gradient(160deg, #ff7596, #f52b50 80%);
-}
-.music-art .icon {
-  width: 26px;
-  height: 26px;
-}
-.playlist small {
-  margin-top: 3px;
-}
-.playlist > .icon {
-  margin-left: auto;
-  color: var(--muted);
 }
 /* Calendar and progress */
 .columns {
@@ -979,7 +959,6 @@ dialog .tiles strong {
   .row:hover,
   .setting:hover,
   .date:hover,
-  .playlist:hover,
   .month-title:hover {
     color: var(--purple);
   }

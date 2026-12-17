@@ -37,7 +37,7 @@ def run(browser, width, height):
     tab = lambda name: press('nav [data-tab="'+name+'"]')
     assert stored() == SEED
     assert 'week 1' in text('.kicker') and 'day 2' in text('.kicker')
-    assert loc('.playlist').get_attribute('href').endswith('lift/pl.u-Zmbl3RGS0zVxllp')
+    assert loc('.playlist').count() == 0
     tab('Progress')
     assert 'day 1' in text('.history')
     tab('Exercises')
