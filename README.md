@@ -34,7 +34,7 @@ python3 tests/demos.py
 
 The flow test uses disposable browser contexts and an accelerated clock. It covers both viewport sizes, previous-format storage, audio and vibration preferences, schedule navigation, search, pauses, reload, missed callbacks, side changes, round breaks, automatic completion and persistence.
 
-On iPhone, check Safari and the Home Screen version. Start the Lift playlist before starting the timer. Check audible cues with music, try locking and unlocking, and confirm that a hidden session returns paused. Check screen wake with Low Power Mode off and on. iOS Safari generally lacks the Vibration API.
+On iPhone, check Safari and the Home Screen version. Start your own music before starting the timer. Check audible cues with music, try locking and unlocking, and confirm that a hidden session returns paused. Check screen wake with Low Power Mode off and on. iOS Safari generally lacks the Vibration API.
 
 Manrope and Lucide are bundled with licenses in `assets/`.
 
